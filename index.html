@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAN Image Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+
+    <div class="max-w-md w-full text-center p-8 bg-gray-800 rounded-lg shadow-2xl">
+        <h1 class="text-3xl font-bold mb-4">AI CT Scan Generator</h1>
+        <p class="text-gray-400 mb-6">
+            Click the button to generate a new artificial CT scan image
+            using the trained GAN model.
+        </p>
+        
+        <!-- Button -->
+        <button id="gen-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 w-full">
+            Generate New Image
+        </button>
+        
+        <!-- Image Display -->
+        <div class="w-full aspect-square bg-gray-900 mt-6 rounded-lg flex items-center justify-center overflow-hidden" id="img-container">
+            <span id="placeholder" class="text-gray-500">Image will appear here</span>
+            <img id="result-image" src="" alt="Generated CT Scan" class="hidden w-full h-full object-cover">
+        </div>
+    </div>
+
+    <script>
+        const genButton = document.getElementById('gen-button');
+        const resultImage = document.getElementById('result-image');
+        const placeholder = document.getElementById('placeholder');
+        
+        genButton.addEventListener('click', async () => {
+            // Show loading state
+            genButton.disabled = true;
+            genButton.textContent = 'Generating...';
+            placeholder.classList.add('hidden');
+            resultImage.classList.add('hidden');
+
+            try {
+                // Call the backend API
+                const response = await fetch('/generate');
+                const data = await response.json();
+
+                if (data.image_data) {
+                    // Success: show the image
+                    resultImage.src = 'data:image/png;base64,' + data.image_data;
+                    resultImage.classList.remove('hidden');
+                } else {
+                    placeholder.textContent = 'Error generating image.';
+                    placeholder.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                placeholder.textContent = 'Error connecting to server.';
+                placeholder.classList.remove('hidden');
+            }
+
+            // Reset button
+            genButton.disabled = false;
+            genButton.textContent = 'Generate New Image';
+        });
+    </script>
+
+</body>
+</html>
